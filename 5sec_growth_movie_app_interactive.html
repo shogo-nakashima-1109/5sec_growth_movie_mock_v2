@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5秒成長ムービー - インタラクティブモックアップ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-warm: #FF9A76;
+            --primary-soft: #FFB997;
+            --secondary-calm: #A8D5E2;
+            --accent-joy: #FEC868;
+            --bg-cream: #FFF8F0;
+            --bg-light: #FFFBF7;
+            --text-warm: #5D4E37;
+            --text-soft: #8B7355;
+            --card-shadow: 0 4px 20px rgba(255, 154, 118, 0.15);
+            --soft-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, var(--bg-cream) 0%, var(--bg-light) 100%);
+            color: var(--text-warm);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 850px;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+            border: 12px solid #2C3E50;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-warm) 0%, var(--primary-soft) 100%);
+            padding: 20px;
+            color: white;
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+
+        .app-header h1 {
+            font-size: 1.5em;
+            text-align: center;
+        }
+
+        .back-button {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            font-size: 1.2em;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .screen-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-joy);
+        }
+
+        .section h2 {
+            color: var(--primary-warm);
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        .button {
+            background: linear-gradient(135deg, var(--primary-warm) 0%, var(--primary-soft) 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            border: none;
+            font-size: 1em;
+            cursor: pointer;
+            box-shadow: var(--soft-shadow);
+            transition: all 0.3s ease;
+            display: block;
+            width: 100%;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 154, 118, 0.3);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button-secondary {
+            background: linear-gradient(135deg, var(--secondary-calm) 0%, #B8E0ED 100%);
+            color: var(--text-warm);
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--accent-joy);
+            color: var(--text-warm);
+            padding: 8px 16px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin: 5px;
+            box-shadow: var(--soft-shadow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tag:hover {
+            transform: scale(1.05);
+            background: var(--primary-soft);
+            color: white;
+        }
+
+        .timeline-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-warm);
+            box-shadow: var(--soft-shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(255, 154, 118, 0.2);
+        }
+
+        .video-thumbnail {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-soft) 0%, var(--accent-joy) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5em;
+            box-shadow: var(--soft-shadow);
+            flex-shrink: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-light) 0%, white 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--soft-shadow);
+            border: 2px solid var(--primary-soft);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            color: var(--primary-warm);
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-soft);
+            margin-top: 5px;
+        }
+
+        .reaction {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border-left: 3px solid var(--secondary-calm);
+            box-shadow: var(--soft-shadow);
+        }
+
+        .reaction-author {
+            font-weight: bold;
+            color: var(--primary-warm);
+            margin-right: 8px;
+        }
+
+        .video-player {
+            background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+            height: 280px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4em;
+            margin: 20px 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .video-player:hover {
+            transform: scale(1.02);
+        }
+
+        .video-player::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .comparison-item {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--soft-shadow);
+        }
+
+        .comparison-label {
+            font-weight: bold;
+            color: var(--primary-warm);
+            margin-bottom: 10px;
+        }
+
+        .comparison-image {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, var(--secondary-calm) 0%, var(--accent-joy) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+        }
+
+        .theme-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary-warm) 0%, var(--primary-soft) 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 10px 0;
+            box-shadow: var(--soft-shadow);
+        }
+
+        .record-button {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+            border: 8px solid white;
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 40px auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .record-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.5);
+        }
+
+        .record-button:active {
+            transform: scale(0.95);
+        }
+
+        .record-button::after {
+            content: '●';
+            color: white;
+            font-size: 4em;
+        }
+
+        .share-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .share-option {
+            padding: 15px 10px;
+            background: var(--bg-light);
+            border: 2px solid var(--secondary-calm);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .share-option:hover {
+            background: var(--secondary-calm);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .share-option.active {
+            background: var(--secondary-calm);
+            color: white;
+            border-color: var(--primary-warm);
+        }
+
+        .countdown {
+            background: linear-gradient(135deg, var(--accent-joy) 0%, #FFD98E 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 15px 0;
+            box-shadow: var(--soft-shadow);
+        }
+
+        .countdown-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--text-warm);
+        }
+
+        .countdown-label {
+            font-size: 0.95em;
+            color: var(--text-soft);
+            margin-bottom: 5px;
+        }
+
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            background: white;
+            border: 2px solid var(--primary-soft);
+            border-radius: 10px;
+            font-size: 1em;
+            color: var(--text-warm);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-warm);
+            box-shadow: 0 0 0 3px rgba(255, 154, 118, 0.1);
+        }
+
+        .navigation-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            z-index: 1000;
+            animation: fadeInOut 3s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+             10%, 90% { opacity: 1; }
+        }
+
+        /* スクロールバーのスタイル */
+        .screen-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .screen-content::-webkit-scrollbar-track {
+            background: var(--bg-cream);
+        }
+
+        .screen-content::-webkit-scrollbar-thumb {
+            background: var(--primary-soft);
+            border-radius: 3px;
+        }
+
+        .screen-content::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-warm);
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- Screen 1: ホーム画面 -->
+        <div class="screen active" id="screen-home">
+            <div class="app-header">
+                <h1>🌱 5秒成長ムービー</h1>
+            </div>
+            <div class="screen-content">
+                <div class="section">
+                    <h2>今日のテーマ</h2>
+                    <div class="theme-badge">📚 勉強</div>
+                    <button class="button" onclick="navigateTo('screen-record')" style="margin-top: 15px; font-size: 1.1em;">
+                        <span class="emoji">📹</span> 5秒撮る
+                    </button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <span class="stat-number">18</span>
+                        <span class="stat-label">今月の記録</span>
+                        <div style="font-size: 0.8em; color: var(--text-soft); margin-top: 5px;">/ 30日</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">6</span>
+                        <span class="stat-label">連続記録日</span>
+                        <div style="font-size: 1.5em; margin-top: 5px;">🔥</div>
+                    </div>
+                </div>
+
+                <div class="countdown">
+                    <div class="countdown-label">次の成長ムービー生成まで</div>
+                    <div class="countdown-number">12日</div>
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">💬</span>最近のリアクション</h2>
+                    <div class="reaction">
+                        <span class="reaction-author">母:</span>
+                        <span>頑張ってるね！</span>
+                    </div>
+                    <div class="reaction">
+                        <span class="reaction-author">祖父:</span>
+                        <span>ひらがなでなまえかけた！すごい！</span>
+                    </div>
+                    <div class="reaction">
+                        <span class="reaction-author">親友:</span>
+                        <span>継続は力なり✨</span>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">📋</span>テーマ一覧</h2>
+                    <div class="timeline-item" onclick="navigateTo('screen-theme')">
+                        <div class="video-thumbnail">📚</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold; color: var(--primary-warm);">受験勉強</div>
+                            <div style="font-size: 0.85em; color: var(--text-soft);">18日間の記録</div>
+                        </div>
+                        <div style="color: var(--text-soft);">→</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: 録画画面 -->
+        <div class="screen" id="screen-record">
+            <div class="app-header">
+                <button class="back-button" onclick="navigateTo('screen-home')">←</button>
+                <h1>📹 5秒撮影</h1>
+            </div>
+            <div class="screen-content">
+                <div class="section">
+                    <h2>今日の5秒を撮る</h2>
+                    <div class="theme-badge">📚 テーマ: 受験勉強</div>
+                </div>
+
+                <div class="record-button" onclick="showRecordingAnimation()"></div>
+                
+                <div style="text-align: center; color: var(--text-soft); margin-bottom: 30px;">
+                    タップして録画スタート
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">😊</span>録画後に追加</h2>
+                    
+                    <div style="margin: 15px 0;">
+                        <strong style="color: var(--text-warm);">気分タグ:</strong>
+                        <div style="margin-top: 10px;">
+                            <span class="tag">😊 誇らしい</span>
+                            <span class="tag">😤 悔しい</span>
+                            <span class="tag">📈 進んだ</span>
+                            <span class="tag">💪 しんどい</span>
+                            <span class="tag">🎉 楽しい</span>
+                            <span class="tag">➡️ 変化なし</span>
+                        </div>
+                    </div>
+
+                    <div style="margin: 20px 0;">
+                        <strong style="color: var(--text-warm);">一言メモ:</strong>
+                        <input type="text" class="input-field" placeholder="例: 数学を1章進めた" style="margin-top: 10px;">
+                    </div>
+
+                    <button class="button" onclick="saveRecording()" style="font-size: 1.1em; margin-top: 15px;">
+                        ✅ 保存する
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 3: テーマ詳細画面 -->
+        <div class="screen" id="screen-theme">
+            <div class="app-header">
+                <button class="back-button" onclick="navigateTo('screen-home')">←</button>
+                <h1>📋 テーマ詳細</h1>
+            </div>
+            <div class="screen-content">
+                <div class="section">
+                    <div class="theme-badge">📚 受験勉強</div>
+                    <p style="margin-top: 15px; color: var(--text-soft); line-height: 1.8;">
+                        毎日の勉強風景を5秒記録する<br>
+                        少しずつの積み重ねを見えるようにする
+                    </p>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <span class="stat-number">18</span>
+                        <span class="stat-label">記録日数</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">3</span>
+                        <span class="stat-label">共有相手</span>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">👨‍👩‍👧</span>共有相手</h2>
+                    <div style="margin-top: 10px;">
+                        <span class="tag">母</span>
+                        <span class="tag">父</span>
+                        <span class="tag">親友</span>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">🎬</span>月次ムービー</h2>
+                    <div class="timeline-item" onclick="navigateTo('screen-timeline')">
+                        <div class="video-thumbnail">▶️</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold; color: var(--primary-warm);">2026年4月 成長ムービー</div>
+                            <div style="font-size: 0.85em; color: var(--text-soft);">生成予定: あと12日</div>
+                        </div>
+                        <div style="color: var(--text-soft);">→</div>
+                    </div>
+                    <div class="timeline-item" onclick="navigateTo('screen-share')">
+                        <div class="video-thumbnail">▶️</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold; color: var(--primary-warm);">2026年3月 成長ムービー</div>
+                            <div style="font-size: 0.85em; color: var(--text-soft);">2分15秒 • 27日間の記録</div>
+                        </div>
+                        <div style="color: var(--text-soft);">→</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="button" style="flex: 1;">✏️ 編集</button>
+                    <button class="button button-secondary" style="flex: 1;">👥 共有設定</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 4: 月次ストーリーボード画面 -->
+        <div class="screen" id="screen-timeline">
+            <div class="app-header">
+                <button class="back-button" onclick="navigateTo('screen-theme')">←</button>
+                <h1>📅 4月の成長</h1>
+            </div>
+            <div class="screen-content">
+                <div class="section">
+                    <h2>2026年4月の成長記録</h2>
+                    <p style="color: var(--text-soft); font-size: 0.9em;">18日間の記録</p>
+                </div>
+
+                <div style="margin: 20px 0;">
+                    <div class="timeline-item">
+                        <div class="video-thumbnail">📹</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold;">4/1 (火)</div>
+                            <span class="tag" style="margin: 5px 0;">😤 悔しい</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="video-thumbnail">📹</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold;">4/3 (木)</div>
+                            <span class="tag" style="margin: 5px 0;">📈 進んだ</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="video-thumbnail">📹</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold;">4/7 (月)</div>
+                            <span class="tag" style="margin: 5px 0;">💪 しんどい</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="video-thumbnail">📹</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold;">4/12 (土)</div>
+                            <span class="tag" style="margin: 5px 0;">😊 誇らしい</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="video-thumbnail">📹</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold;">4/18 (金)</div>
+                            <span class="tag" style="margin: 5px 0;">📈 進んだ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">📊</span>月初→月末 比較</h2>
+                    <div class="comparison">
+                        <div class="comparison-item">
+                            <div class="comparison-label">4月1日</div>
+                            <div class="comparison-image">📸</div>
+                        </div>
+                        <div class="comparison-item">
+                            <div class="comparison-label">4月18日</div>
+                            <div class="comparison-image">📸</div>
+                        </div>
+                    </div>
+                    <button class="button button-secondary" style="margin-top: 10px;">
+                        🔍 並べて見る
+                    </button>
+                </div>
+
+                <button class="button" onclick="navigateTo('screen-share')" style="font-size: 1.1em; margin-top: 20px;">
+                    🎬 成長ムービーを見る
+                </button>
+            </div>
+        </div>
+
+        <!-- Screen 5: ムービー共有画面 -->
+        <div class="screen" id="screen-share">
+            <div class="app-header">
+                <button class="back-button" onclick="navigateTo('screen-timeline')">←</button>
+                <h1>🎥 成長ムービー</h1>
+            </div>
+            <div class="screen-content">
+                <div class="section">
+                    <h2>4月の成長ムービー</h2>
+                    <div style="margin-top: 10px; padding: 15px; background: var(--bg-cream); border-radius: 10px;">
+                        <div style="font-weight: bold; color: var(--primary-warm); margin-bottom: 5px;">
+                            🎬 少しずつ前に進んだ4月
+                        </div>
+                        <div style="font-size: 0.9em; color: var(--text-soft);">
+                            2分18秒 • 18日間の記録
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-player" onclick="playVideo()">
+                    ▶️
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">💭</span>今月の一言</h2>
+                    <div style="margin-top: 10px; padding: 15px; background: var(--bg-cream); border-radius: 10px; font-style: italic; color: var(--text-warm); line-height: 1.8;">
+                        "悔しい日もあったけど続けられた。<br>
+                        少しずつだけど、確かに前に進んでいる。"
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">👥</span>共有先</h2>
+                    <div class="share-options">
+                        <div class="share-option" onclick="selectShare(this)">
+                            <div style="font-size: 1.5em;">🔒</div>
+                            <div style="font-size: 0.85em; margin-top: 5px;">自分だけ</div>
+                        </div>
+                        <div class="share-option active" onclick="selectShare(this)">
+                            <div style="font-size: 1.5em;">👨‍👩‍👧</div>
+                            <div style="font-size: 0.85em; margin-top: 5px;"><strong>家族のみ</strong></div>
+                        </div>
+                        <div class="share-option" onclick="selectShare(this)">
+                            <div style="font-size: 1.5em;">👥</div>
+                            <div style="font-size: 0.85em; margin-top: 5px;">友人含む</div>
+                        </div>
+                    </div>
+                    <button class="button" onclick="shareMovie()" style="margin-top: 15px; font-size: 1.1em;">
+                        📤 共有する
+                    </button>
+                </div>
+
+                <div class="section">
+                    <h2><span class="emoji">❤️</span>リアクション</h2>
+                    <div class="reaction">
+                        <span class="reaction-author">母:</span>
+                        <span>毎日頑張ってたのが伝わる。本当によく続けたね✨</span>
+                    </div>
+                    <div class="reaction">
+                        <span class="reaction-author">父:</span>
+                        <span>月初より表情が明るくなってる。成長が見える📈</span>
+                    </div>
+                    <div class="reaction">
+                        <span class="reaction-author">親友:</span>
+                        <span>継続の力すごい！励みになるよ💪</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function navigateTo(screenId) {
+            // 全ての画面を非表示
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // 指定された画面を表示
+            document.getElementById(screenId).classList.add('active');
+            
+            // スクロールを一番上に戻す
+            document.getElementById(screenId).querySelector('.screen-content').scrollTop = 0;
+        }
+
+        function showRecordingAnimation() {
+            const button = document.querySelector('.record-button');
+            button.style.animation = 'pulse 0.5s ease-in-out';
+            setTimeout(() => {
+                button.style.animation = '';
+                showNotification('📹 5秒録画完了！');
+            }, 500);
+        }
+
+        function saveRecording() {
+            showNotification('✅ 保存しました！');
+            setTimeout(() => {
+                navigateTo('screen-home');
+            }, 1000);
+        }
+
+        function playVideo() {
+            showNotification('▶️ ムービーを再生中...');
+        }
+
+        function selectShare(element) {
+            document.querySelectorAll('.share-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        function shareMovie() {
+            showNotification('📤 家族に共有しました！');
+        }
+
+        function showNotification(message) {
+            // 既存の通知があれば削除
+            const existingNotif = document.querySelector('.navigation-hint');
+            if (existingNotif) {
+                existingNotif.remove();
+            }
+
+            // 新しい通知を表示
+            const notification = document.createElement('div');
+            notification.className = 'navigation-hint';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ページロード時の初期アニメーション
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showNotification('👆 画面をタップして操作できます');
+            }, 500);
+        });
+
+        // パルスアニメーション
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(0.9); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
